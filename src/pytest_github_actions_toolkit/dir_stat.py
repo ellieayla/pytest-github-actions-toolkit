@@ -50,7 +50,6 @@ class StatComparison:
             ("type", file_type(self.a.st_mode), file_type(self.b.st_mode)),
             ("inode", self.a.st_ino, self.b.st_ino),
             ("device", self.a.st_dev, self.b.st_dev),
-            ("links", self.a.st_nlink, self.b.st_nlink),
             ("owner", self.a.st_uid, self.b.st_uid),
             ("group", self.a.st_gid, self.b.st_gid),
             ("size", self.a.st_size, self.b.st_size),
@@ -110,7 +109,7 @@ def compare(before: StatRecording, current: StatRecording, include_unchanged: bo
 def render(items: StatusMap) -> str:
     """Render a mapping of Path to human-readable information about its Changes, one line per Path."""
     return "\n".join(
-        f"{record.change + ':':{_CHANGE_COLUMN_WIDTH}}{location!s}{' ' + repr(record.details) if record.details is not None else ''}"
+        f"{record.change + ':':{_CHANGE_COLUMN_WIDTH}}{location!s}{'  (' + repr(record.details) + ')' if record.details is not None else ''}"
         for location, record in sorted(items.items())
     )
 

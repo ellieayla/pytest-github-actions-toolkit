@@ -15,7 +15,11 @@ def test_tree_recording_compare(tmp_path: Path) -> None:
 
     a = record(root)
 
+    # add a file
     (root / d.parent / "foo").write_text("foo")
+    # replace a directory with a file
+    (root / d).rmdir()
+    (root / d).write_text("directory d replaced with a file")
 
     b = record(root)
 
@@ -27,7 +31,7 @@ def test_tree_recording_compare(tmp_path: Path) -> None:
     matcher.fnmatch_lines(
         [
             "added:     a/b/c/foo",
-            "modified:  a/b/c *links*",
+            "modified:  a/b/c/d *type: dir => file*",
         ]
     )
 
@@ -40,7 +44,11 @@ def test_changes_contextmanager(tmp_path: Path) -> None:
     (root / d).mkdir(parents=True)
 
     with changes(root) as status:
+        # add a file
         (root / d.parent / "foo").write_text("foo")
+        # replace a directory with a file
+        (root / d).rmdir()
+        (root / d).write_text("directory d replaced with a file")
 
     diff = render(status)
     matcher = pytest.LineMatcher(sorted(diff.splitlines()))
@@ -48,6 +56,6 @@ def test_changes_contextmanager(tmp_path: Path) -> None:
     matcher.fnmatch_lines(
         [
             "added:     a/b/c/foo",
-            "modified:  a/b/c *links*",
+            "modified:  a/b/c/d *type: dir => file*",
         ]
     )
