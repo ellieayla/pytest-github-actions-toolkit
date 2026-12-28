@@ -1,5 +1,3 @@
-exclude: "out/.*.ical"
-
 repos:
 -   repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -26,10 +24,17 @@ repos:
     - id: ruff-format
       args: ['--check', '--diff']
 
-#-   repo: https://github.com/pre-commit/mirrors-mypy
-#    rev: v2.3.0
-#    hooks:
-#    -   id: mypy
+# Warning: Ty is currently in preview and not ready for production use. Expect bugs and missing features.
+- repo: https://github.com/astral-sh/ty-pre-commit
+  rev: v1.5.0
+  hooks:
+   - id: ty
+
+-   repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.5.0
+    hooks:
+    -   id: mypy
+        additional_dependencies: [pytest]
 
 - repo: https://github.com/ellieayla/ratchet-coverage-fail-under
   rev: v1.0.3
@@ -42,9 +47,3 @@ repos:
   hooks:
   - id: uv-lock
     files: pyproject.toml
-
-# Warning: Ty is currently in preview and not ready for production use. Expect bugs and missing features.
-#- repo: https://github.com/allganize/ty-pre-commit
-#  rev: v0.0.17
-#  hooks:
-#   - id: ty-check

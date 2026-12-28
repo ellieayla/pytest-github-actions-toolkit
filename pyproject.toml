@@ -25,6 +25,7 @@ pytest_github_actions_toolkit_mark = "pytest_github_actions_toolkit.mark"
 [tool.mypy]
 check_untyped_defs = true
 warn_unused_ignores = true
+warn_unused_configs = true
 warn_unreachable = true
 show_error_codes = true
 warn_return_any = true
