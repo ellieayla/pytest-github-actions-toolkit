@@ -49,6 +49,6 @@ jobs:
     - name: Install the project
       run: uv sync --locked --all-groups
 
-    - name: pytest
+    - name: mypy
       run: |
         uv run --no-sync mypy
