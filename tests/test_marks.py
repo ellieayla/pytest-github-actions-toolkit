@@ -24,9 +24,9 @@ class Expect(IntFlag):
 @pytest.mark.filterwarnings("default")  # one of these cases will emit warnings, isolate from parent pyproject.toml
 def test_mark_causes_reports(testname: str, expect: Expect, pytester: pytest.Pytester) -> None:
 
-    pytester.copy_example("test_mark_print_output_content.py")
+    pytester.copy_example("mark_print_output_content.py")
 
-    result = pytester.runpytest("-k", testname)
+    result = pytester.runpytest("mark_print_output_content.py", "-k", testname)
 
     # Each test will have failed, and maybe warned too
     result.assert_outcomes(failed=1, warnings=1 if (expect & Expect.warning) else 0)
