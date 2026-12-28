@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Self
 
 
-@dataclass
+@dataclass(frozen=True)
 class StatResultDiff:
     """Differences between two calls to os.stat(), with a minimal repr including only the changed fields."""
 
@@ -35,14 +35,17 @@ class Change(StrEnum):
 _CHANGE_WIDTH = max(len(s) for s in Change) + 2
 
 
-type PathStatus = tuple[Path, Change, None | StatResultDiff]
+type Changes = tuple[Change, StatResultDiff | None]
 
 
-class StatusList(list[PathStatus]):
-    """A list of PathStatus instances, but with a nicer repr."""
+class StatusMap(dict[Path, Changes]):
+    """A mapping of Path to information about its Changes, but with a nicer repr."""
 
     def __repr__(self) -> str:
-        return "\n".join(f"{record[1] + ':':{_CHANGE_WIDTH}}{record[0]}{' ' + repr(record[2]) if record[2] is not None else ''}" for record in self)
+        return "\n".join(
+            f"{record[0] + ':':{_CHANGE_WIDTH}}{location!s}{' ' + repr(record[1]) if record[1] is not None else ''}"
+            for location, record in self.items()
+        )
 
 
 @dataclass
@@ -58,39 +61,41 @@ class TreeRecording:
             location.relative_to(self.path): location.stat() for location in self.path.rglob("*") if location.is_file() or include_directories
         }
 
-    def compare(self, other: Self, include_unchanged: bool = False) -> list[PathStatus]:
-        """Compare this recording against another one, producing a list of changes."""
+    def compare(self, other: Self, include_unchanged: bool = False) -> StatusMap:
+        """Compare this recording against another one, producing a mapping of changes for each Path."""
         all_paths = set(chain(self.data.keys(), other.data.keys()))
 
-        result: list[PathStatus] = []
+        result: StatusMap = StatusMap()
+
         for path in all_paths:
             if path in self.data and path in other.data:
                 # both have this path, compare their metadata
                 if stat_differences := StatResultDiff(self.data[path], other.data[path]):
-                    result.append((path, Change.modified, stat_differences))
+                    result[path] = (Change.modified, stat_differences)
                 elif include_unchanged:
-                    result.append((path, Change.unchanged, None))
+                    result[path] = (Change.unchanged, None)
 
             elif path in self.data:
                 # left side only
-                result.append((path, Change.removed, None))
+                result[path] = (Change.removed, None)
 
             else:
                 # right side only
-                result.append((path, Change.added, None))
+                result[path] = (Change.added, None)
 
         return result
 
 
 @contextmanager
-def changes(path: Path) -> Generator[StatusList]:
-    """Record a directory tree twice, producing a list of changes made during the context manager."""
+def changes(path: Path) -> Generator[dict[Path, Changes]]:
+    """Record a directory tree twice, producing a mapping of changes made to all contents during the context manager."""
     a = TreeRecording(path)
-    status = StatusList()
+    status: StatusMap = StatusMap()
 
     try:
         yield status
 
     finally:
         b = TreeRecording(path)
-        status.extend(a.compare(b))
+
+        status.update(a.compare(b))

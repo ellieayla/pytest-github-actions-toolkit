@@ -4,7 +4,7 @@ from unittest.mock import ANY
 
 import pytest
 
-from pytest_github_actions_toolkit.dir_stat import Change, StatusList, TreeRecording, changes
+from pytest_github_actions_toolkit.dir_stat import Change, StatusMap, TreeRecording, changes
 from pytest_github_actions_toolkit.tree import tree
 
 
@@ -55,7 +55,7 @@ def test_tree_recording_compare(tmp_path: Path) -> None:
 
     b = TreeRecording(root)
 
-    status = StatusList(a.compare(b))
+    status = StatusMap(a.compare(b))
 
     matcher = pytest.LineMatcher(sorted(repr(status).splitlines()))
 
@@ -77,12 +77,10 @@ def test_changes_contextmanager(tmp_path: Path) -> None:
     with changes(root) as status:
         (root / d.parent / "foo").write_text("foo")
 
-    assert sorted(status) == StatusList(
-        [
-            (Path("a/b/c"), Change.modified, ANY),
-            (Path("a/b/c/foo"), Change.added, ANY),
-        ]
-    )
+    assert status == {
+        Path("a/b/c"): (Change.modified, ANY),
+        Path("a/b/c/foo"): (Change.added, None),
+    }
 
     matcher = pytest.LineMatcher(sorted(repr(status).splitlines()))
 
