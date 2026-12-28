@@ -22,6 +22,23 @@ def test_empty_tree(tmp_path: Path) -> None:
     assert r[0] == "No files or directories."
 
 
+def test_tree_with_files(tmp_path: Path) -> None:
+    root = tmp_path / "empty"
+
+    d = letter_directories()
+    (root / d).mkdir(parents=True)
+    (root / "a/b/c/e-file").touch()
+
+    assert list(tree(root, limit_to_directories=False)) == [
+        "└── a",
+        "    └── b",
+        "        └── c",
+        "            ├── d",
+        "            └── e-file",
+        "4 directories, 1 files",
+    ]
+
+
 def test_tree_only_directories(tmp_path: Path) -> None:
     root = tmp_path / "empty"
 
