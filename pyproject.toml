@@ -108,6 +108,8 @@ filterwarnings = [
 ]
 
 [tool.coverage.run]
+# the examples/ directory is not included, since those tests are run via the pytester plugin after copying to a temp directory
+source = ["src/", "tests/"]
 relative_files = true
 omit = [
     ".vscode/extensions/*",

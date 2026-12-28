@@ -24,12 +24,14 @@ class Expect(IntFlag):
 @pytest.mark.filterwarnings("default")  # one of these cases will emit warnings, isolate from parent pyproject.toml
 def test_mark_causes_reports(testname: str, expect: Expect, pytester: pytest.Pytester) -> None:
 
-    pytester.copy_example("mark_print_output_content.py")
+    pytester.copy_example("example_mark_print_output_content.py")
 
-    result = pytester.runpytest("mark_print_output_content.py", "-k", testname)
+    # Every test will XFAIL with a backtrace, and overall exit status will be 0.
+    result = pytester.runpytest("example_mark_print_output_content.py", "--xfail-tb", "-k", testname)
+    assert result.ret == 0
 
     # Each test will have failed, and maybe warned too
-    result.assert_outcomes(failed=1, warnings=1 if (expect & Expect.warning) else 0)
+    result.assert_outcomes(xfailed=1, warnings=1 if (expect & Expect.warning) else 0)
 
     # But with different report sections
     captured_step_summary_pattern = f"*-- Captured*{Name.GITHUB_STEP_SUMMARY}*contents*teardown*"
