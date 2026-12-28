@@ -1,9 +1,10 @@
 from pathlib import Path
 from string import ascii_lowercase
+from unittest.mock import ANY
 
 import pytest
 
-from pytest_github_actions_toolkit.dir_stat import StatusList, TreeRecording, changes
+from pytest_github_actions_toolkit.dir_stat import Change, StatusList, TreeRecording, changes
 from pytest_github_actions_toolkit.tree import tree
 
 
@@ -75,6 +76,13 @@ def test_changes_contextmanager(tmp_path: Path) -> None:
 
     with changes(root) as status:
         (root / d.parent / "foo").write_text("foo")
+
+    assert sorted(status) == StatusList(
+        [
+            (Path("a/b/c"), Change.modified, ANY),
+            (Path("a/b/c/foo"), Change.added, ANY),
+        ]
+    )
 
     matcher = pytest.LineMatcher(sorted(repr(status).splitlines()))
 
