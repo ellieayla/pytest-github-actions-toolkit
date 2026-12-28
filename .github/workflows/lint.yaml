@@ -28,6 +28,9 @@ jobs:
       with:
         activate-environment: true
 
+    - name: Install the project
+      run: uv sync --locked
+
     - run: uvx ty check -v --output-format=github
 
 
