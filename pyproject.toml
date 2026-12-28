@@ -125,6 +125,7 @@ exclude_also = [
 ]
 
 # uv --offline tool run pytest-watcher . -- -v
+# note: adding '-s' aka '--capture=no' will dump all examples' output too
 # note: coverage.xml will be read by coverage-gutters' default config
 # Can also show as a terminal report: uv run -m coverage report
 [tool.pytest-watcher]
