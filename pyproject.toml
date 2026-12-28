@@ -112,6 +112,7 @@ filterwarnings = [
 # the examples/ directory is not included, since those tests are run via the pytester plugin after copying to a temp directory
 source = ["src/", "tests/"]
 relative_files = true
+dynamic_context = "test_function"
 omit = [
     ".vscode/extensions/*",
 ]
@@ -129,22 +130,17 @@ exclude_also = [
 
 # uv --offline tool run pytest-watcher . -- -v
 # note: adding '-s' aka '--capture=no' will dump all examples' output too
+# runs ./test.sh, which runs pytest under coverage, and then produces a coverage report to both terminal and coverage.xml.
 # note: coverage.xml will be read by coverage-gutters' default config
-# Can also show as a terminal report: uv run -m coverage report
 [tool.pytest-watcher]
 now = true
 clear = true
 notify_on_failure = false
 delay = 0.2
-runner = ".venv/bin/coverage"
-runner_args = ["run", "-m", "pytest"]
+runner = "./test.sh"
+runner_args = []
 patterns = ["*.py"]
 ignore_patterns = []
-
-[tool.uv.workspace]
-members = [
-    "foo",
-]
 
 [dependency-groups]
 dev = [
